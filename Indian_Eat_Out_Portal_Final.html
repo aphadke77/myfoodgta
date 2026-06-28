@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indian Eat Out - Ajax & Durham Region</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0,0,0,0.3);
+            border-bottom: 3px solid #e94560;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            color: #e94560;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #ffd700;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #aaa;
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .filter-section {
+            margin-bottom: 20px;
+        }
+
+        .filter-label {
+            color: #ffd700;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .filters {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 22px;
+            border: 2px solid #e94560;
+            background: transparent;
+            color: #fff;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: #e94560;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(233,69,96,0.4);
+        }
+
+        .filter-btn.city-btn {
+            border-color: #4fc3f7;
+        }
+
+        .filter-btn.city-btn:hover, .filter-btn.city-btn.active {
+            background: #4fc3f7;
+            color: #1a1a2e;
+            box-shadow: 0 5px 15px rgba(79,195,247,0.4);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 25px;
+        }
+
+        .restaurant-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.4s;
+            backdrop-filter: blur(10px);
+        }
+
+        .restaurant-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            border-color: #e94560;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            padding: 20px;
+            position: relative;
+        }
+
+        .card-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .cuisine-tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .distance-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #ffd700;
+            color: #1a1a2e;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.85rem;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            gap: 10px;
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            color: #e94560;
+            margin-top: 2px;
+        }
+
+        .info-label {
+            color: #aaa;
+            font-size: 0.85rem;
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            color: #fff;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .info-value a {
+            color: #4fc3f7;
+            text-decoration: none;
+        }
+
+        .info-value a:hover {
+            text-decoration: underline;
+        }
+
+        .menu-section {
+            background: rgba(255,215,0,0.05);
+            border-left: 3px solid #ffd700;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .menu-section h3 {
+            color: #ffd700;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .menu-items {
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: #ddd;
+        }
+
+        .services-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .service-tag {
+            background: rgba(233,69,96,0.2);
+            border: 1px solid rgba(233,69,96,0.4);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.78rem;
+            color: #ff8a9b;
+        }
+
+        .special-features {
+            background: rgba(79,195,247,0.05);
+            border-left: 3px solid #4fc3f7;
+            padding: 12px;
+            margin-top: 12px;
+            border-radius: 0 10px 10px 0;
+            font-size: 0.85rem;
+            color: #aaa;
+            line-height: 1.5;
+        }
+
+        .special-features strong {
+            color: #4fc3f7;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.85rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 40px;
+        }
+
+        .order-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            color: white;
+            padding: 10px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            margin-top: 15px;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .order-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(233,69,96,0.5);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 { font-size: 2rem; }
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🍛 Indian Eat Out</h1>
+        <p>Discover the Best Indian Cuisine in Ajax & Durham Region</p>
+        <p class="subtitle">All restaurants within 25km radius offering Takeout or Delivery</p>
+    </div>
+
+    <div class="container">
+
+        <!-- Filter by Town/City -->
+        <div class="filter-section">
+            <div class="filter-label">🏙️ Filter by Town / City</div>
+            <div class="filters">
+                <button class="filter-btn city-btn active" onclick="filterCity('all', this)">All Cities</button>
+                <button class="filter-btn city-btn" onclick="filterCity('ajax', this)">📍 Ajax (5)</button>
+                <button class="filter-btn city-btn" onclick="filterCity('pickering', this)">📍 Pickering (2)</button>
+                <button class="filter-btn city-btn" onclick="filterCity('whitby', this)">📍 Whitby (2)</button>
+            </div>
+        </div>
+
+        <!-- Filter by Service -->
+        <div class="filter-section">
+            <div class="filter-label">🛎️ Filter by Service</div>
+            <div class="filters">
+                <button class="filter-btn active" onclick="filterService('all', this)">All Services</button>
+                <button class="filter-btn" onclick="filterService('delivery', this)">🚚 Delivery</button>
+                <button class="filter-btn" onclick="filterService('takeout', this)">🥡 Takeout</button>
+                <button class="filter-btn" onclick="filterService('dine-in', this)">🍽️ Dine-in</button>
+                <button class="filter-btn" onclick="filterService('catering', this)">🎉 Catering</button>
+            </div>
+        </div>
+
+        <div class="grid" id="restaurantGrid">
+
+            <!-- The Darbar -->
+            <div class="restaurant-card" data-city="ajax" data-services="dine-in takeout delivery catering">
+                <div class="card-header">
+                    <h2>The Darbar</h2>
+                    <span class="cuisine-tag">Indian & Pakistani</span>
+                    <span class="distance-badge">📍 Ajax</span>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <div>
+                            <div class="info-label">Address</div>
+                            <div class="info-value">611 Kingston Road W, Ajax, ON L1S 6L9</div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                        <div>
+                            <div class="info-label">Phone</div>
+                            <div class="info-value"><a href="tel:9056869900">(905) 686-9900</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                        <div>
+                            <div class="info-label">Website</div>
+                            <div class="info-value"><a href="https://www.thedarbar.co/" target="_blank">thedarbar.co</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div>
+                            <div class="info-label">Hours</div>
+                            <div class="info-value">Varies daily</div>
+                        </div>
+                    </div>
+
+                    <div class="menu-section">
+                        <h3>🍽️ Menu Highlights</h3>
+                        <div class="menu-items">
+                            • Butter Chicken – Large $14.99 / X-Large $23.99<br>
+                            • Chilli Chicken – Large $16.99 / X-Large $23.99<br>
+                            • Goat Curry – Large $16.99 / X-Large $23.99<br>
+                            • Shahi Paneer – Large $14.99 / X-Large $22.99<br>
+                            • Chana Masala – Large $12.99 / X-Large $18.99<br>
+                            • Kabab Wrap – $9.99
+                        </div>
+                    </div>
+
+                    <div class="special-features">
+                        <strong>✨ Special:</strong> 10% off online pickup | 40+ years chef experience | Authentic Punjabi recipes | Wide range of curries, veggie curries & appetizers
+                    </div>
+
+                    <div class="services-tags">
+                        <span class="service-tag">🍽️ Dine-in</span>
+                        <span class="service-tag">🥡 Takeout</span>
+                        <span class="service-tag">🚚 Delivery</span>
+                        <span class="service-tag">🎉 Catering</span>
+                    </div>
+
+                    <a href="https://www.thedarbar.co/" target="_blank" class="order-btn">Order Online →</a>
+                </div>
+            </div>
+
+            <!-- Biryani and Beyond -->
+            <div class="restaurant-card" data-city="ajax" data-services="dine-in takeout delivery">
+                <div class="card-header">
+                    <h2>Biryani and Beyond</h2>
+                    <span class="cuisine-tag">Hyderabadi Indian</span>
+                    <span class="distance-badge">📍 Ajax</span>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <div>
+                            <div class="info-label">Address</div>
+                            <div class="info-value">32-1901 Harwood Ave North, Ajax, ON L1T 0K8</div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                        <div>
+                            <div class="info-label">Phone</div>
+                            <div class="info-value"><a href="tel:9054265555">(905) 426-5555</a> / <a href="tel:6476078668">(647) 607-8668</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        <div>
+                            <div class="info-label">Email</div>
+                            <div class="info-value"><a href="mailto:info@biryaniandbeyond.ca">info@biryaniandbeyond.ca</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                        <div>
+                            <div class="info-label">Website</div>
+                            <div class="info-value"><a href="https://biryaniandbeyond.ca/" target="_blank">biryaniandbeyond.ca</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div>
+                            <div class="info-label">Hours</div>
+                            <div class="info-value">Sun-Thu: 12pm-12am | Fri-Sat: 12pm-1am</div>
+                        </div>
+                    </div>
+
+                    <div class="menu-section">
+                        <h3>🍽️ Menu Highlights</h3>
+                        <div class="menu-items">
+                            • Chicken Biryani – $12.99<br>
+                            • Pani Puri – $6.99<br>
+                            • Chicken 65 – $13.99<br>
+                            • Authentic Hyderabadi Biryani<br>
+                            • Street Food Chaats & Snacks
+                        </div>
+                    </div>
+
+                    <div class="special-features">
+                        <strong>✨ Special:</strong> Authentic Hyderabadi flavors | Street food cart origins | Instagram active | Bold spices from Hyderabad home recipes
+                    </div>
+
+                    <div class="services-tags">
+                        <span class="service-tag">🍽️ Dine-in</span>
+                        <span class="service-tag">🥡 Takeout</span>
+                        <span class="service-tag">🚚 Delivery</span>
+                    </div>
+
+                    <a href="https://biryaniandbeyond.ca/" target="_blank" class="order-btn">Order Online →</a>
+                </div>
+            </div>
+
+            <!-- Lumbini Hut -->
+            <div class="restaurant-card" data-city="ajax" data-services="dine-in takeout delivery catering">
+                <div class="card-header">
+                    <h2>Lumbini Hut</h2>
+                    <span class="cuisine-tag">Nepali & Indian (Hakka)</span>
+                    <span class="distance-badge">📍 Ajax</span>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <div>
+                            <div class="info-label">Address</div>
+                            <div class="info-value">60 Randall Dr, Ajax, ON</div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                        <div>
+                            <div class="info-label">Phone</div>
+                            <div class="info-value"><a href="tel:9054264099">(905) 426-4099</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                        <div>
+                            <div class="info-label">Website</div>
+                            <div class="info-value"><a href="https://lumbinihut.com/" target="_blank">lumbinihut.com</a></div>
+                        </div>
+                    </div>
+
+                    <div class="menu-section">
+                        <h3>🍽️ Menu Highlights</h3>
+                        <div class="menu-items">
+                            • Momo (Nepali Dumplings)<br>
+                            • Traditional Thali<br>
+                            • Hakka Noodles<br>
+                            • Nepali Curries<br>
+                            • Halal Certified Menu
+                        </div>
+                    </div>
+
+                    <div class="special-features">
+                        <strong>✨ Special:</strong> Patio dining | Private & Corporate events | Banquet hall | All-you-can-eat | Live entertainment | Halal certified | Cultural heritage dining
+                    </div>
+
+                    <div class="services-tags">
+                        <span class="service-tag">🍽️ Dine-in</span>
+                        <span class="service-tag">🥡 Takeout</span>
+                        <span class="service-tag">🚚 Delivery</span>
+                        <span class="service-tag">🎉 Catering</span>
+                        <span class="service-tag">🏛️ Banquet Hall</span>
+                        <span class="service-tag">☪️ Halal</span>
+                    </div>
+
+                    <a href="https://lumbinihut.com/" target="_blank" class="order-btn">View Menu →</a>
+                </div>
+            </div>
+
+            <!-- Amiirtham South Indian Restaurant -->
+            <div class="restaurant-card" data-city="ajax" data-services="takeout delivery">
+                <div class="card-header">
+                    <h2>Amiirtham South Indian</h2>
+                    <span class="cuisine-tag">South Indian</span>
+                    <span class="distance-badge">📍 Ajax</span>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <div>
+                            <div class="info-label">Address</div>
+                            <div class="info-value">161 Harwood Ave N, Unit 4B, Ajax, ON</div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                        <div>
+                            <div class="info-label">Phone</div>
+                            <div class="info-value"><a href="tel:9056199090">(905) 619-9090</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                        <div>
+                            <div class="info-label">Website</div>
+                            <div class="info-value"><a href="https://amiirtham.ca" target="_blank">amiirtham.ca</a></div>
+                        </div>
+                    </div>
+
+                    <div class="menu-section">
+                        <h3>🍽️ Menu Highlights</h3>
+                        <div class="menu-items">
+                            • South Indian specialties<br>
+                            • Traditional dosas & idlis<br>
+                            • Sambar & chutneys<br>
+                            • Full menu available on DoorDash
+                        </div>
+                    </div>
+
+                    <div class="special-features">
+                        <strong>✨ Special:</strong> Available on DoorDash with potential no-delivery-fee promotions | Authentic South Indian flavors
+                    </div>
+
+                    <div class="services-tags">
+                        <span class="service-tag">🥡 Takeout</span>
+                        <span class="service-tag">🚚 Delivery (DoorDash)</span>
+                    </div>
+
+                    <a href="https://www.doordash.com/en/store/amiirtham-south-indian-restaurant-ajax-30985903/" target="_blank" class="order-btn">Order on DoorDash →</a>
+                </div>
+            </div>
+
+            <!-- Madura Dine-In -->
+            <div class="restaurant-card" data-city="ajax" data-services="dine-in takeout delivery">
+                <div class="card-header">
+                    <h2>Madura Dine-In</h2>
+                    <span class="cuisine-tag">South Indian</span>
+                    <span class="distance-badge">📍 Ajax</span>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <div>
+                            <div class="info-label">Address</div>
+                            <div class="info-value">235 Bayly St W, Unit 14, Ajax, ON L1S 3K3</div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                        <div>
+                            <div class="info-label">Phone</div>
+                            <div class="info-value"><a href="tel:2896088388">(289) 608-8388</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                        <div>
+                            <div class="info-label">Website</div>
+                            <div class="info-value"><a href="https://madura.ca" target="_blank">madura.ca</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div>
+                            <div class="info-label">Hours</div>
+                            <div class="info-value">Check website/Uber Eats</div>
+                        </div>
+                    </div>
+
+                    <div class="menu-section">
+                        <h3>🍽️ Menu Highlights</h3>
+                        <div class="menu-items">
+                            • South Indian dishes & traditional curries<br>
+                            • Dosas, Idlis, Sambar<br>
+                            • South Indian Thalis<br>
+                            • Authentic regional specialties
+                        </div>
+                    </div>
+
+                    <div class="special-features">
+                        <strong>✨ Special:</strong> Local favorite for South Indian cuisine | Cozy atmosphere | Available on Uber Eats & SkipTheDishes | Featured in Ajax Food Guide
+                    </div>
+
+                    <div class="services-tags">
+                        <span class="service-tag">🍽️ Dine-in</span>
+                        <span class="service-tag">🥡 Takeout</span>
+                        <span class="service-tag">🚚 Delivery</span>
+                    </div>
+
+                    <a href="https://madura.ca" target="_blank" class="order-btn">Order Online →</a>
+                </div>
+            </div>
+
+            <!-- Zeera By The Bay -->
+            <div class="restaurant-card" data-city="pickering" data-services="dine-in takeout delivery catering">
+                <div class="card-header">
+                    <h2>Zeera By The Bay</h2>
+                    <span class="cuisine-tag">Authentic & Modern Indian</span>
+                    <span class="distance-badge">📍 Pickering</span>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <div>
+                            <div class="info-label">Address</div>
+                            <div class="info-value">Pickering, ON (serves Ajax & Durham Region)</div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                        <div>
+                            <div class="info-label">Website</div>
+                            <div class="info-value"><a href="https://www.zeeraindiancuisine.ca/" target="_blank">zeeraindiancuisine.ca</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div>
+                            <div class="info-label">Hours</div>
+                            <div class="info-value">Mon-Tue: 4pm-9pm | Wed: 12pm-2:30pm & 4pm-9pm | Thu: 11:30am-9pm | Fri: 11:30am-9:30pm | Sat: 11:30am-10pm | Sun: 12pm-9pm</div>
+                        </div>
+                    </div>
+
+                    <div class="menu-section">
+                        <h3>🍽️ Menu Highlights</h3>
+                        <div class="menu-items">
+                            • Butter Chicken (classic & contemporary)<br>
+                            • Biryani (various styles)<br>
+                            • Inventive modern Indian creations<br>
+                            • Vegan, Gluten-free & Dairy-free options<br>
+                            • Catering Packages: Veg $13-15/person | Non-Veg $18.75/person (15+ people)
+                        </div>
+                    </div>
+
+                    <div class="special-features">
+                        <strong>✨ Special:</strong> 11+ years serving Durham | Fully licensed (Liquor, Wine, Beer) | Elegant atmosphere | Reservations available | Family dinners & special occasions
+                    </div>
+
+                    <div class="services-tags">
+                        <span class="service-tag">🍽️ Dine-in</span>
+                        <span class="service-tag">🥡 Takeout</span>
+                        <span class="service-tag">🚚 Delivery</span>
+                        <span class="service-tag">🎉 Catering</span>
+                        <span class="service-tag">🍷 Licensed</span>
+                    </div>
+
+                    <a href="https://www.zeeraindiancuisine.ca/" target="_blank" class="order-btn">Book / Order →</a>
+                </div>
+            </div>
+
+            <!-- Charminar Indian Cuisine -->
+            <div class="restaurant-card" data-city="pickering" data-services="dine-in takeout delivery catering">
+                <div class="card-header">
+                    <h2>Charminar Indian Cuisine</h2>
+                    <span class="cuisine-tag">South Indian (Hyderabadi)</span>
+                    <span class="distance-badge">📍 Pickering</span>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <div>
+                            <div class="info-label">Address</div>
+                            <div class="info-value">Pickering, ON</div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                        <div>
+                            <div class="info-label">Phone</div>
+                            <div class="info-value"><a href="tel:9056868899">(905) 686-8899</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                        <div>
+                            <div class="info-label">Website</div>
+                            <div class="info-value"><a href="https://charminarindiancuisine.com/pickering" target="_blank">charminarindiancuisine.com</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div>
+                            <div class="info-label">Hours</div>
+                            <div class="info-value">Everyday: 11:30 AM - 10:30 PM</div>
+                        </div>
+                    </div>
+
+                    <div class="menu-section">
+                        <h3>🍽️ Menu Highlights</h3>
+                        <div class="menu-items">
+                            • Dum Biryani (Hyderabadi specialty)<br>
+                            • Chicken Tikka Kebab<br>
+                            • Dosa (South Indian classic)<br>
+                            • Butter Chicken<br>
+                            • Golgappe, Dahi Puri, Chaat, Bhel Puri<br>
+                            • Live Chaat Cart Catering available
+                        </div>
+                    </div>
+
+                    <div class="special-features">
+                        <strong>✨ Special:</strong> Canada's favourite South Indian restaurant | Authentic Hyderabadi biryani | Traditional recipes | Fresh handpicked ingredients | Live chaat cart for events
+                    </div>
+
+                    <div class="services-tags">
+                        <span class="service-tag">🍽️ Dine-in</span>
+                        <span class="service-tag">🥡 Takeout</span>
+                        <span class="service-tag">🚚 Delivery</span>
+                        <span class="service-tag">🎉 Catering</span>
+                        <span class="service-tag">💻 Online Order</span>
+                    </div>
+
+                    <a href="https://charminarindiancuisine.com/pickering" target="_blank" class="order-btn">Order Online →</a>
+                </div>
+            </div>
+
+            <!-- Balti Indian Restaurant -->
+            <div class="restaurant-card" data-city="whitby" data-services="dine-in takeout delivery catering">
+                <div class="card-header">
+                    <h2>Balti Indian Restaurant</h2>
+                    <span class="cuisine-tag">Indian, Nepali & Hakka</span>
+                    <span class="distance-badge">📍 Whitby</span>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <div>
+                            <div class="info-label">Address</div>
+                            <div class="info-value">115 Brock Street N, Whitby, ON L1N 4H3</div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                        <div>
+                            <div class="info-label">Phone</div>
+                            <div class="info-value"><a href="tel:9056660909">(905) 666-0909</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                        <div>
+                            <div class="info-label">Website</div>
+                            <div class="info-value"><a href="https://baltiindian.ca/" target="_blank">baltiindian.ca</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div>
+                            <div class="info-label">Hours</div>
+                            <div class="info-value">Check website</div>
+                        </div>
+                    </div>
+
+                    <div class="menu-section">
+                        <h3>🍽️ Menu Highlights</h3>
+                        <div class="menu-items">
+                            • Momo (Nepalese dumplings)<br>
+                            • Biryani<br>
+                            • Butter Chicken, Chicken Bona, Palaak Paneer<br>
+                            • Hakka Noodles, Malai Kofta<br>
+                            • Vindaloo Curry, Tandoori Momos<br>
+                            • Chicken Pakora, Mango Salad<br>
+                            • $16 Lunch Buffet
+                        </div>
+                    </div>
+
+                    <div class="special-features">
+                        <strong>✨ Special:</strong> Chef Gopal (20+ years high-end hotel experience) | Authentic Balti-style (copper bucket) curry | Toronto Star Readers' Choice 2020 Diamond Winner | 2022 CBRB Verified | 10% off pickup | Robot service | Cozy aesthetic | Complimentary manchow soup | $16 lunch buffet
+                    </div>
+
+                    <div class="services-tags">
+                        <span class="service-tag">🍽️ Dine-in</span>
+                        <span class="service-tag">🥡 Takeout</span>
+                        <span class="service-tag">🚚 Delivery</span>
+                        <span class="service-tag">🎉 Catering</span>
+                        <span class="service-tag">🏆 Award Winner</span>
+                    </div>
+
+                    <a href="https://baltiindian.ca/" target="_blank" class="order-btn">Order Online →</a>
+                </div>
+            </div>
+
+            <!-- Atrangi Pure Vegetarian -->
+            <div class="restaurant-card" data-city="whitby" data-services="dine-in takeout delivery catering">
+                <div class="card-header">
+                    <h2>Atrangi</h2>
+                    <span class="cuisine-tag">Pure Vegetarian Indian</span>
+                    <span class="distance-badge">📍 Whitby</span>
+                </div>
+                <div class="card-body">
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <div>
+                            <div class="info-label">Address</div>
+                            <div class="info-value">3100 Brock Street North, Whitby, ON L1R 3J7</div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                        <div>
+                            <div class="info-label">Phone</div>
+                            <div class="info-value"><a href="tel:9052137561">(905) 213-7561</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        <div>
+                            <div class="info-label">Email</div>
+                            <div class="info-value"><a href="mailto:atrangiwhitby@gmail.com">atrangiwhitby@gmail.com</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
+                        <div>
+                            <div class="info-label">Website</div>
+                            <div class="info-value"><a href="https://atrangi.ca/" target="_blank">atrangi.ca</a></div>
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        <div>
+                            <div class="info-label">Hours</div>
+                            <div class="info-value">Open daily, closes 10:45pm (check website)</div>
+                        </div>
+                    </div>
+
+                    <div class="menu-section">
+                        <h3>🍽️ Menu Highlights</h3>
+                        <div class="menu-items">
+                            • Chole Bhature<br>
+                            • Paneer Biryani<br>
+                            • Momos (vegetarian)<br>
+                            • Paratha<br>
+                            • North Indian curries<br>
+                            • South Indian dishes<br>
+                            • Hakka vegetarian dishes<br>
+                            • Mango Shake, Street food
+                        </div>
+                    </div>
+
+                    <div class="special-features">
+                        <strong>✨ Special:</strong> 100% Pure Vegetarian | Fine dining experience | North Indian, South Indian & Hakka fusion | Catering services | Vibrant decor | Traditional music | Events hosting | Uber Eats delivery
+                    </div>
+
+                    <div class="services-tags">
+                        <span class="service-tag">🍽️ Dine-in</span>
+                        <span class="service-tag">🥡 Takeout</span>
+                        <span class="service-tag">🚚 Delivery</span>
+                        <span class="service-tag">🎉 Catering</span>
+                        <span class="service-tag">🌱 Pure Veg</span>
+                    </div>
+
+                    <a href="https://atrangi.ca/" target="_blank" class="order-btn">Order Online →</a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>🍛 Indian Eat Out Portal | Ajax & Durham Region, Ontario</p>
+        <p style="margin-top:8px; color:#888;">Data compiled from public sources. Please verify details with restaurants before visiting.</p>
+        <p style="margin-top:8px; color:#666;">Last updated: June 2026 | 9 restaurants within 25km radius</p>
+    </div>
+
+    <script>
+        let currentCity = 'all';
+        let currentService = 'all';
+
+        function applyFilters() {
+            document.querySelectorAll('.restaurant-card').forEach(card => {
+                const city = card.getAttribute('data-city');
+                const services = card.getAttribute('data-services');
+
+                const cityMatch = currentCity === 'all' || city === currentCity;
+                const serviceMatch = currentService === 'all' || services.includes(currentService);
+
+                card.style.display = (cityMatch && serviceMatch) ? 'block' : 'none';
+            });
+        }
+
+        function filterCity(city, btn) {
+            currentCity = city;
+            applyFilters();
+            document.querySelectorAll('.city-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+
+        function filterService(service, btn) {
+            currentService = service;
+            applyFilters();
+            document.querySelectorAll('.filter-btn:not(.city-btn)').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+        }
+    </script>
+</body>
+</html>
